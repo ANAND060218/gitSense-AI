@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gitSense AI Dashboard</title>
+    <!-- CSS link -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js for architecture diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header Section -->
+        <header>
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="brand-name">
+                    <h1>GITSENSE AI</h1>
+                    <p>AI-Powered Repository Security & Orchestration Agent</p>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <!-- Repository Selector -->
+                <div class="select-wrapper">
+                    <select id="repo-selector">
+                        <option value="demo/repo-sentinel">demo/repo-sentinel</option>
+                    </select>
+                </div>
+                
+                <!-- Trigger Analysis Button -->
+                <button class="btn btn-primary" id="run-btn">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Run gitSense Analysis</span>
+                </button>
+                
+                <!-- Config Settings Button -->
+                <button class="btn btn-secondary" id="config-btn">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Metrics Overview Grid -->
+        <div class="metrics-grid">
+            <div class="metric-card success">
+                <div class="metric-info">
+                    <h3>Overall Progress</h3>
+                    <div class="metric-value" id="metric-progress">0%</div>
+                </div>
+                <div class="metric-icon">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+            </div>
+            <div class="metric-card warning">
+                <div class="metric-info">
+                    <h3>Action Items</h3>
+                    <div class="metric-value" id="metric-actions">0</div>
+                </div>
+                <div class="metric-icon">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+            <div class="metric-card danger">
+                <div class="metric-info">
+                    <h3>Security Issues</h3>
+                    <div class="metric-value" id="metric-security">0</div>
+                </div>
+                <div class="metric-icon">
+                    <i class="fa-solid fa-bug"></i>
+                </div>
+            </div>
+            <div class="metric-card info" id="metric-mode-card">
+                <div class="metric-info">
+                    <h3>gitSense Mode</h3>
+                    <div class="metric-value" id="metric-mode">Demo</div>
+                </div>
+                <div class="metric-icon">
+                    <i class="fa-solid fa-flask"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Dashboard Workspace -->
+        <!-- Main Dashboard Workspace -->
+        <div class="dashboard-grid">
+            
+            <!-- Left Container: Original Panels -->
+            <div class="dashboard-left">
+                <!-- Left Panel (Summary, Milestones, Security) -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <span>Team Accomplishments & Milestone Trajectory</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Executive summary container -->
+                    <div class="summary-box" id="exec-summary">
+                        <div class="summary-heading">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Executive PM Summary</span>
+                        </div>
+                        <p id="summary-text">No analysis run yet. Connect to a repository and click 'Run gitSense Analysis' to begin.</p>
+                    </div>
+
+                    <!-- Milestones progress list -->
+                    <div class="milestones-container" id="milestones-list">
+                        <!-- Dynamic Milestones inserted here -->
+                    </div>
+                    
+                    <!-- Security findings scanner results -->
+                    <div class="panel-header" style="margin-top: 15px;">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-user-shield"></i>
+                            <span>Security Leak gitSense Scan</span>
+                        </div>
+                        <span class="badge badge-completed" id="scrubber-badge" style="font-size: 10px; cursor: help;" title="Commit diffs undergo local regex scrub before LLM submission.">
+                            Local Redaction Filter Active
+                        </span>
+                    </div>
+                    
+                    <div class="security-container" id="security-list">
+                        <!-- Dynamic Security findings inserted here -->
+                    </div>
+                </div>
+
+                <!-- Right Panel (Attention Required, Roadmap Editor) -->
+                <div class="panel">
+                    <!-- Attention required section -->
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-bell"></i>
+                            <span>Attention Required</span>
+                        </div>
+                    </div>
+                    
+                    <div class="alerts-container" id="alerts-list">
+                        <!-- Dynamic alert cards inserted here -->
+                    </div>
+                    
+                    <!-- Project roadmap text configuration -->
+                    <div class="panel-header" style="margin-top: 15px;">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-map"></i>
+                            <span>Project Roadmap (roadmap.md)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-wrapper">
+                        <textarea class="markdown-editor" id="roadmap-content" placeholder="# Load roadmap milestones here..."></textarea>
+                        <div class="editor-footer">
+                            <button class="btn btn-secondary" id="save-roadmap-btn">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>Save Roadmap</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Container: Interactive AI Agent Console -->
+            <div class="panel agent-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>gitSense AI Agent</span>
+                    </div>
+                    <span class="badge badge-completed" id="agent-status-badge">Online</span>
+                </div>
+                
+                <!-- Chat Message Box -->
+                <div class="chat-messages-box" id="chat-messages-box">
+                    <div class="chat-message agent">
+                        <div class="message-sender">gitSense AI Agent</div>
+                        <div class="message-content">
+                            <p>Hello! I am gitSense AI, your repository orchestration agent. I can analyze recent activity, list contributors, suggest architecture diagrams, and assign tasks. What would you like to do?</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Command Chips -->
+                <div class="quick-chips">
+                    <button class="quick-chip" data-cmd="Who are the contributors and what commits happened?">
+                        <i class="fa-solid fa-users"></i> Contributors
+                    </button>
+                    <button class="quick-chip" data-cmd="What are the recommended project improvements and next steps?">
+                        <i class="fa-solid fa-lightbulb"></i> Improvements
+                    </button>
+                    <button class="quick-chip" data-cmd="Show me the architecture flow diagram of this project.">
+                        <i class="fa-solid fa-diagram-project"></i> Diagram
+                    </button>
+                </div>
+
+                <!-- Chat Input Bar -->
+                <form class="chat-input-bar" id="agent-chat-form">
+                    <input type="text" id="agent-input" placeholder="Ask gitSense AI to do something..." autocomplete="off">
+                    <button type="submit" class="btn btn-primary" id="agent-send-btn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+    </div>
+
+    <!-- Configuration Modal overlay -->
+    <div class="modal-overlay" id="config-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>gitSense Settings</h2>
+                <div class="modal-close" id="config-close">&times;</div>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="github-token-input">GitHub Fine-Grained Personal Access Token (PAT)</label>
+                    <input type="password" id="github-token-input" placeholder="ghp_************************************">
+                    <div class="form-helper">Requires metadata: read permissions for commits, issues, and PRs. Leave blank to use Demo Mode.</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="gemini-key-input">Google Gemini API Key</label>
+                    <input type="password" id="gemini-key-input" placeholder="AIzaSy*********************************">
+                    <div class="form-helper">Used to orchestrate intelligence and evaluate roadmap compliance. Leave blank to run Simulated Gemini.</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="repos-input">Monitored Repositories (Comma separated)</label>
+                    <input type="text" id="repos-input" placeholder="owner/repo-name, owner/another-repo">
+                    <div class="form-helper">The list of target codebases to analyze. Demo Mode defaults to 'demo/repo-sentinel'.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="config-cancel">Cancel</button>
+                <button class="btn btn-primary" id="config-save">Save Configurations</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spinner state -->
+    <div class="loading-indicator" id="loading-view">
+        <div class="spinner"></div>
+        <div>
+            <strong style="display: block; margin-bottom: 4px; color: white;">gitSense AI Scanning...</strong>
+            <span style="font-size: 13px;">Analyzing commits, scrubbing passwords, checking roadmap compliance.</span>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Center -->
+    <div class="toast-container" id="toast-center"></div>
+
+    <!-- Script file -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
